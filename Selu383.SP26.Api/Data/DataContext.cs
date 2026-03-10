@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Selu383.SP26.Api.Features.Auth;
 using Selu383.SP26.Api.Features.Locations;
+using Selu383.SP26.Api.Features.MenuItems;
+using Selu383.SP26.Api.Features.Orders;
+using Selu383.SP26.Api.Features.TableReservations;
 using System.Data;
 
 namespace Selu383.SP26.Api.Data;
@@ -15,6 +18,10 @@ public class DataContext : IdentityDbContext<User, Role, int, IdentityUserClaim<
     }
 
     public DbSet<Location> Locations { get; set; }
+    public DbSet<MenuItem> MenuItems { get; set; }
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderItem> OrderItems { get; set; }
+    public DbSet<TableReservation> TableReservations { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
