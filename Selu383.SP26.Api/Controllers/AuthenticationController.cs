@@ -37,12 +37,12 @@ public class AuthenticationController : ControllerBase
         var user = await userManager.FindByNameAsync(dto.UserName);
         if (user == null)
         {
-            return BadRequest();
+            return Unauthorized(new { message = "Invalid username or password." });
         }
         var result = await signInManager.CheckPasswordSignInAsync(user, dto.Password, true);
         if (!result.Succeeded)
         {
-            return BadRequest();
+            return Unauthorized(new { message = "Invalid username or password." });
         }
 
         await signInManager.SignInAsync(user, false);
@@ -59,13 +59,19 @@ public class AuthenticationController : ControllerBase
         return Ok();
     }
 
-    private static IQueryable<UserDto> GetUserDto(IQueryable<User> users)
+   private static IQueryable<UserDto> GetUserDto(IQueryable<User> users)
+{
+    return users.Select(x => new UserDto
     {
-        return users.Select(x => new UserDto
-        {
-            Id = x.Id,
-            UserName = x.UserName!,
-            Roles = x.UserRoles.Select(y => y.Role!.Name).ToArray()!
-        });
-    }
+        Id = x.Id,
+        UserName = x.UserName!,
+        FirstName = x.FirstName,
+        LastName = x.LastName,
+        DisplayName = x.DisplayName,
+        Email = x.Email,
+        PhoneNumber = x.PhoneNumber,
+        Roles = x.UserRoles.Select(y => y.Role!.Name!).ToArray(),
+        LoyaltyPoints = x.LoyaltyPoints
+    });
+}
 }
