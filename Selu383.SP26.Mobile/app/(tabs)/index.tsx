@@ -1,45 +1,61 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Platform, StyleSheet, Modal, View, Button, TouchableOpacity } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Link } from 'expo-router';
+import { Assets } from '@react-navigation/elements';
+import { ScrollView } from 'react-native';
+import { useCart } from '@/hooks/user-cart';
+import { menuItems, MenuItem } from '../../constants/menu-items';
+
 
 export default function HomeScreen() {
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const { addToCart } = useCart();
+
   return (
+    //header layout prototype
     <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
+      headerBackgroundColor={{ light: '#9e844d', dark: '#9e844d' }}
+      headerText='Caffeinated Lions'
+      >
+      <ThemedView>
         <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+          source="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.mm.bing.net%2Fth%2Fid%2FOIP.HUVnLSmPwNKr4YM64h5V0QHaE8%3Fpid%3DApi&f=1&ipt=2a07171075bd07c0db76357baf68480ecfbf4729615354dc886101e87783ed04&ipo=images"
+          style={{width: 200, height:200, alignSelf:'center', borderRadius: 15}}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
       </ThemedView>
+
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
+        <ThemedText type="subtitle">Welcome to Caffeinated Lions, your go-to spot for the best coffee in town!</ThemedText>
       </ThemedView>
+      <ThemedText type="subtitle">{"  "}</ThemedText>
+
       <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
+        <ThemedText type="subtitle">Try some of our most popular items!</ThemedText>
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false} 
+          contentContainerStyle={{ paddingHorizontal: 10, gap: 15 }}>
+          {(menuItems || []).map((item, index) => (
+            <TouchableOpacity key={index} onPress={() => setSelectedItem(item)}>
+              <ThemedView style={styles.card}>
+                <Image source={item.image} style={styles.cardImage} />
+                <ThemedText style={styles.cardText}>{item.name}</ThemedText>
+                <ThemedText style={{fontSize: 12}}>${item.price.toFixed(2)}</ThemedText>
+              </ThemedView>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </ThemedView>
+      <ThemedText type="subtitle">{" "}</ThemedText>
+      <ThemedView style={styles.stepContainer}>
+        <Link href="/Menu">
           <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
+            <ThemedText type="subtitle" style = {{ color: '#274f7a', backgroundColor: '#fff5e8'}}>Or View the Full Menu</ThemedText>
           </Link.Trigger>
           <Link.Preview />
           <Link.Menu>
@@ -59,26 +75,56 @@ export default function HomeScreen() {
             </Link.Menu>
           </Link.Menu>
         </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
       </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
+            <Modal
+              visible={selectedItem !== null}
+              transparent = {true}
+              animationType="slide"
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={styles.modalContent}>
+                    {selectedItem && (
+                      <>
+                        <ThemedText type="title">PlaceOrder</ThemedText>
+                        <Image source={selectedItem.image} style={styles.modalImage} />
+                        <ThemedText style={{fontWeight: 'bold', fontSize: 20}}>{selectedItem.name}</ThemedText>
+                        <ThemedText>{selectedItem.description}</ThemedText>
+                        <ThemedText type="subtitle">${selectedItem.price.toFixed(2)}</ThemedText>
+                      
+                        <View style={styles.buttonRow}>
+                          <Button title="Cancel" color="red" onPress={() => setSelectedItem(null)} />
+                          <Button title="Add to order" onPress={() => {
+                            addToCart(selectedItem);
+                            alert(`${selectedItem.name} has been added to your order!`);
+                            setSelectedItem(null);
+                          }} />
+                        </View>
+                      </>
+                    )}
+                  </View>
+                </View>
+              </Modal>
     </ParallaxScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  card: {
+    alignItems: 'center',
+    backgroundColor: '#f7ead3',
+    borderRadius: 15,
+    padding: 10,
+    width: 150,
+  },
+  cardImage: {
+    width: 130,
+    height: 130,
+    borderRadius: 10,
+  },
+  cardText: {
+    marginTop: 10,
+    fontWeight: 'bold',
+  },
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -95,4 +141,28 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
   },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: '#0000001e',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '80%',
+    backgroundColor: '#ffeabc',
+    borderRadius: 20,
+    padding: 20,
+    alignItems: 'center',
+    gap: 10,
+  },
+  modalImage: {
+    width: 150,
+    height: 150,
+    borderRadius: 10,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 20,
+    marginTop: 10,
+  }
 });
