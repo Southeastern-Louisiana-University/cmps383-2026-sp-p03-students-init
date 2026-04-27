@@ -1,0 +1,138 @@
+.dashboard-page {
+  display: block;
+}
+
+.hero {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  height: 40%;
+  min-height: 300px;
+  max-height: 400px;
+  margin-bottom: 24px;
+}
+
+.hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--palette-shadow-rgb), 0.85) 0%,
+    rgba(var(--palette-shadow-rgb), 0.5) 50%,
+    rgba(var(--palette-focus-ring-rgb), 0.3) 100%
+  );
+}
+
+.hero-content {
+  position: absolute;
+  z-index: 1;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 36px;
+  gap: 2rem;
+}
+
+.hero-text-content {
+  flex: 1;
+  max-width: 50%;
+  min-width: 40%;
+}
+
+.hero-carousel-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  height: 200px;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: 50px;
+  font-weight: 700;
+  color: var(--white);
+  margin: 0 0 16px;
+  line-height: 1.08;
+  max-width: 700px;
+  letter-spacing: -0.5px;
+}
+
+.hero-subtitle {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: rgba(var(--palette-white-rgb), 0.7);
+  margin: 0 0 24px;
+  max-width: 440px;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.hero-outline-btn {
+  color: var(--dark-brew);
+  background-color: var(--cream);
+  border-color: rgba(var(--palette-white-rgb), 0.35);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin-bottom: 24px;
+}
+
+.feature-item {
+  text-align: center;
+  padding: 8px 16px;
+}
+
+.feature-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  margin: 0 auto 20px;
+  background: var(--cream);
+  border: 1px solid var(--sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--dark-brew);
+  line-height: 1.2;
+}
+
+.feature-desc {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--mocha);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--dark-brew);
+  margin: 0;
+  line-height: 1.15;
+}
