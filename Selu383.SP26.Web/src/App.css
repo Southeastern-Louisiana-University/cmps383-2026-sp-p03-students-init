@@ -1,8 +1,8 @@
 #root {
-  max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem;
   text-align: center;
+  min-height: 100vh;
+  width: 100%;
 }
 
 .logo {
@@ -33,10 +33,57 @@
   }
 }
 
-.card {
-  padding: 2em;
-}
-
 .read-the-docs {
   color: #888;
 }
+
+.menu-item {
+  padding: 15px;
+  border-radius: 60px;
+}
+
+.menu-item.image {
+  border-radius: 60px;
+  max-width: 500px;
+  border-color: black;
+  border: 1px solid;
+  transition: all .2s ease-in-out;
+}
+
+.menu-item.image:hover {
+  transform: scale(1.05);
+}
+
+.menu-item.image img {
+  border-radius: 60px;
+}
+
+.menu-item.home {
+  padding: 20px;
+}
+
+.menu-item.home.image {
+  border-radius: 30px;
+  max-width: 300px;
+  border: 0px;
+}
+
+.order {
+  padding: 15px;
+  border-radius: 30px;
+  border-color: black;
+  border: 1px solid;
+}
+
+.order-item {
+  padding: 5px;
+  border-radius: 30px;
+  max-width: 300px;
+  border: 0px;
+}
+
+.order-item.image {
+  border-radius: 30px;
+  max-width: 150px;
+  border: 0px;
+} 
