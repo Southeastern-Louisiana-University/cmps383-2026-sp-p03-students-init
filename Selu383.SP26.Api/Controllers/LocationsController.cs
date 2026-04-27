@@ -23,6 +23,9 @@ public class LocationsController(DataContext dataContext) : ControllerBase
                 Address = x.Address,
                 TableCount = x.TableCount,
                 ManagerId = x.ManagerId,
+                HoursOfOperation = x.HoursOfOperation,
+                Latitude = x.Latitude,
+                Longitude = x.Longitude
             });
     }
 
@@ -44,6 +47,9 @@ public class LocationsController(DataContext dataContext) : ControllerBase
             Address = result.Address,
             TableCount = result.TableCount,
             ManagerId = result.ManagerId,
+            HoursOfOperation = result.HoursOfOperation,
+            Latitude = result.Latitude,
+            Longitude = result.Longitude
         });
     }
 
@@ -61,7 +67,10 @@ public class LocationsController(DataContext dataContext) : ControllerBase
             Name = dto.Name,
             Address = dto.Address,
             TableCount = dto.TableCount,
-            ManagerId = dto.ManagerId
+            ManagerId = dto.ManagerId,
+            HoursOfOperation = dto.HoursOfOperation,
+            Latitude = dto.Latitude,
+            Longitude = dto.Longitude
         };
 
         dataContext.Set<Location>().Add(location);
@@ -98,12 +107,70 @@ public class LocationsController(DataContext dataContext) : ControllerBase
         location.Address = dto.Address;
         location.TableCount = dto.TableCount;
         location.ManagerId = dto.ManagerId;
+        location.HoursOfOperation = dto.HoursOfOperation;
+        location.Latitude = dto.Latitude;
+        location.Longitude = dto.Longitude;
 
         dataContext.SaveChanges();
 
         dto.Id = location.Id;
 
         return Ok(dto);
+    }
+
+    [HttpGet("{id}/pickup-times")]
+    public ActionResult<IEnumerable<PickupTimeDto>> GetPickupTimes(int id)
+    {
+        var location = dataContext.Set<Location>()
+            .FirstOrDefault(x => x.Id == id);
+
+        if (location == null)
+        {
+            return NotFound();
+        }
+
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Chicago");
+        var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+
+        var slots = new List<PickupTimeDto>();
+
+        // ASAP slot — ready in 15 minutes
+        var asapTime = now.AddMinutes(15);
+        slots.Add(new PickupTimeDto
+        {
+            Label = "ASAP (~15 min)",
+            Time = asapTime,
+            IsAsap = true,
+        });
+
+        // Scheduled slots every 15 minutes for the next 3 hours
+        var slotStart = now.AddMinutes(30);
+        var minutesToAdd = (15 - slotStart.Minute % 15) % 15;
+        slotStart = slotStart.AddMinutes(minutesToAdd);
+
+        slotStart = new DateTime(
+            slotStart.Year,
+            slotStart.Month,
+            slotStart.Day,
+            slotStart.Hour,
+            slotStart.Minute,
+            0
+        );
+
+        for (int i = 0; i < 12; i++)
+        {
+            var slotTime = slotStart.AddMinutes(i * 15);
+
+            slots.Add(new PickupTimeDto
+            {
+                Label = slotTime.ToString("h:mm tt"),
+                Time = slotTime,
+                IsAsap = false,
+            });
+        }
+
+
+        return Ok(slots);
     }
 
     [HttpDelete("{id}")]
