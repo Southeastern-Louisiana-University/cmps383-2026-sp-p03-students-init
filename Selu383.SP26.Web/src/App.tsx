@@ -1,35 +1,55 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
+import HomePage from "./pages/HomePage";
+import OrderPage from "./pages/OrderPage";
+import RewardsPage from "./pages/RewardsPage";
+import ProfilePage from "./pages/ProfilePage";
+import SignIn from "./pages/SignIn";
+import SignUp from "./pages/SignUp";
+import { HeaderMegaMenu } from "./components/HeaderMegaMenu";
+import "./App.css";
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+export default function App() {
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem("user");
+
+        if (!storedUser) return;
+
+        try {
+            const parsed = JSON.parse(storedUser);
+
+            // 🔥 basic validation so junk/stale data doesn't persist
+            if (!parsed?.email) {
+                localStorage.removeItem("user");
+            }
+
+        } catch {
+            // 🔥 corrupt data cleanup
+            localStorage.removeItem("user");
+        }
+
+        // ⚠️ OPTIONAL (use only if you want FULL reset on every deploy/reload)
+        // localStorage.removeItem("user");
+
+    }, []);
+
+    return (
+        <BrowserRouter>
+            <HeaderMegaMenu />
+
+            <div className="page-content">
+                <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/order" element={<OrderPage />} />
+                    <Route path="/rewards" element={<RewardsPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+
+                    <Route path="/signin" element={<SignIn />} />
+                    <Route path="/signup" element={<SignUp />} />
+                </Routes>
+            </div>
+        </BrowserRouter>
+    );
 }
-
-export default App
